@@ -4,7 +4,7 @@ import http from 'node:http';
 import { createServer } from '../src/server.js';
 
 const seen = [];
-const server = createServer({ agent: { handle: async (t) => (seen.push(t), { kind: 'info', text: 'ok' }), answer: async () => ({}) }, port: 0 });
+const server = createServer({ agent: { handle: async (t) => (seen.push(t), { kind: 'info', text: 'ok' }), answer: async () => ({}) }, port: 0, transcribe: async ({ audio }) => `heard ${audio.length}` });
 let port, host, token;
 
 const request = (method, path, headers = {}, body) =>
@@ -49,6 +49,14 @@ test('requests from other websites are rejected', async () => {
   }
   assert.equal((await request('GET', '/', { host: 'evil.example' })).status, 403);
   assert.deepEqual(seen, ['hello']);
+});
+
+test('recordings are transcribed, and only for its own page', async () => {
+  const body = JSON.stringify({ audio: 'a'.repeat(50_000), mime: 'audio/webm' });
+  const ok = await request('POST', '/api/transcribe', good(), body);
+  assert.deepEqual(JSON.parse(ok.data), { kind: 'transcript', text: 'heard 50000' });
+  const bad = await request('POST', '/api/transcribe', { ...good(), origin: 'https://evil.example' }, body);
+  assert.equal(bad.status, 403);
 });
 
 test('page cannot be framed and no other files are served', async () => {

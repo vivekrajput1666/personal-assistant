@@ -10,6 +10,8 @@ export function loadConfig() {
   return {
     apiKey: (process.env.GEMINI_API_KEY || '').trim(),
     model: (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
+    transcribeModel: (process.env.GEMINI_TRANSCRIBE_MODEL || 'gemini-transcribe-1').trim(),
+    voiceWords: (process.env.VOICE_WORDS || '').split(',').map((w) => w.trim()).filter(Boolean),
     port: Number(process.env.PORT) || 3210,
     channel: (process.env.BROWSER_CHANNEL || 'chrome').trim(),
     profileDir: path.join(ROOT, 'browser-profile'),

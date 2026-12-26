@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAgent } from '../src/agent.js';
+import { createTranscriber } from '../src/transcribe.js';
 import { createLlm } from '../src/llm.js';
 import { resolveSite, validateCall } from '../src/tools.js';
 import { BlockerError } from '../src/errors.js';
@@ -174,4 +175,20 @@ test('API errors never echo the key', async () => {
     fetchImpl: async () => Response.json({ error: { message: 'bad key secret-key' } }, { status: 400 }),
   });
   await assert.rejects(llm('hi'), (error) => !error.message.includes('secret-key'));
+});
+
+test('voice: sends the recording to Gemini and returns the words', async () => {
+  let sent;
+  const transcribe = createTranscriber({
+    apiKey: 'k', transcribeModel: 'm', voiceWords: ['Rahul'],
+    fetchImpl: async (url, options) => {
+      sent = JSON.parse(options.body);
+      return Response.json({ steps: [{ type: 'model_output', content: [{ type: 'text', text: 'insta kholo' }] }] });
+    },
+  });
+  assert.equal(await transcribe({ audio: 'AAAA', mime: 'audio/webm', lang: 'en-IN' }), 'insta kholo');
+  assert.equal(sent.store, false);
+  assert.ok(sent.generation_config.transcription_config.custom_vocabulary.includes('Rahul'));
+  await assert.rejects(transcribe({ audio: '', mime: 'audio/webm' }));
+  await assert.rejects(transcribe({ audio: 'AAAA', mime: 'text/html' }));
 });

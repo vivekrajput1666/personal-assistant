@@ -69,33 +69,81 @@ $('form').addEventListener('submit', (event) => {
   submit($('text').value);
 });
 
-const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!Recognition) {
+// Voice: records until YOU press the mic again, then Gemini writes it down.
+const MAX_SECONDS = 60;
+let recorder = null;
+let opening = false;
+
+const toBase64 = (blob) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+async function transcribe(blob) {
+  status.textContent = 'Writing down what you said…';
   $('mic').disabled = true;
-  status.textContent = 'Voice needs Chrome or Edge.';
+  try {
+    const res = await fetch('/api/transcribe', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-token': token },
+      body: JSON.stringify({ audio: await toBase64(blob), mime: blob.type.split(';')[0], lang: $('lang').value }),
+    });
+    if (res.status === 403) throw new Error('The assistant was restarted. Reload this page.');
+    const reply = await res.json();
+    if (reply.kind !== 'transcript') return add(reply.text || 'Voice failed. Please try again.', 'error');
+    $('text').value = reply.text;
+    if ($('auto').checked) submit(reply.text);
+    else {
+      $('text').focus();
+      status.textContent = 'Check the text, fix any spelling, then press Enter.';
+    }
+  } catch (error) {
+    add(error.message === 'Failed to fetch' ? 'The assistant is not running.' : error.message, 'error');
+  } finally {
+    $('mic').disabled = false;
+    if (status.textContent.startsWith('Writing')) status.textContent = '';
+  }
+}
+
+async function record() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (error) {
+    add(error.name === 'NotAllowedError' ? 'Allow the microphone for this page, then try again.' : 'No microphone found.', 'error');
+    return;
+  }
+  const chunks = [];
+  const current = new MediaRecorder(stream);
+  const timer = setTimeout(() => current.state === 'recording' && current.stop(), MAX_SECONDS * 1000);
+  current.ondataavailable = (event) => chunks.push(event.data);
+  current.onstop = () => {
+    clearTimeout(timer);
+    stream.getTracks().forEach((track) => track.stop());
+    recorder = null;
+    $('mic').classList.remove('on');
+    $('mic').textContent = '🎤';
+    transcribe(new Blob(chunks, { type: current.mimeType }));
+  };
+  current.start();
+  recorder = current;
+  $('mic').classList.add('on');
+  $('mic').textContent = '⏹';
+  status.textContent = 'Listening… speak, then press ⏹ when you are done.';
+}
+
+if (!navigator.mediaDevices || !window.MediaRecorder) {
+  $('mic').disabled = true;
+  status.textContent = 'This browser cannot record. Use Chrome or Edge.';
 } else {
-  let listening = null;
-  $('mic').onclick = () => {
-    if (listening) return listening.stop();
-    const recognition = new Recognition();
-    recognition.lang = $('lang').value;
-    recognition.interimResults = true;
-    recognition.onresult = (event) => {
-      const results = [...event.results];
-      $('text').value = results.map((r) => r[0].transcript).join('');
-      if (results.at(-1).isFinal) submit($('text').value);
-    };
-    recognition.onerror = (event) => {
-      add(event.error === 'not-allowed' ? 'Allow the microphone for this page, then try again.' : `Mic error: ${event.error}`, 'error');
-    };
-    recognition.onend = () => {
-      listening = null;
-      $('mic').classList.remove('on');
-      if (!busy) status.textContent = '';
-    };
-    recognition.start();
-    listening = recognition;
-    $('mic').classList.add('on');
-    status.textContent = 'Listening…';
+  $('mic').onclick = async () => {
+    if (recorder) return recorder.stop();
+    if (opening) return;
+    opening = true;
+    await record();
+    opening = false;
   };
 }

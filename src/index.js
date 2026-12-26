@@ -4,6 +4,7 @@ import { createAgent } from './agent.js';
 import { createBrowser, goto } from './browser.js';
 import { createLlm } from './llm.js';
 import { createServer } from './server.js';
+import { createTranscriber } from './transcribe.js';
 import { createInstagram } from './sites/instagram.js';
 import { createWhatsApp } from './sites/whatsapp.js';
 
@@ -15,7 +16,7 @@ const sites = {
   instagram: createInstagram(browser),
 };
 const agent = createAgent({ llm: createLlm(config), sites });
-const server = createServer({ agent, port: config.port });
+const server = createServer({ agent, transcribe: createTranscriber(config), port: config.port });
 
 /** Shows the control page in Chrome or Edge (voice needs one of them). */
 function openUi(url) {

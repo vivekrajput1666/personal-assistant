@@ -4,6 +4,18 @@ import { BlockerError, UserError } from '../errors.js';
 const HOME = 'https://web.whatsapp.com/';
 const fold = (s) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
 
+/** For fixing a changed layout: field attributes only, never chat text or typed values. */
+async function describeInputs(page) {
+  const fields = await page.locator('input, textarea, [contenteditable], [role="textbox"], [role="dialog"], button[aria-label*="search" i]').evaluateAll((all) =>
+    all.slice(0, 20).map((e) =>
+      [e.tagName.toLowerCase(), ...['type', 'role', 'aria-label', 'placeholder', 'data-tab', 'title']
+        .filter((a) => e.hasAttribute(a))
+        .map((a) => `${a}="${e.getAttribute(a)}"`), e.getClientRects().length ? 'visible' : 'hidden'].join(' '),
+    ),
+  );
+  console.log('WhatsApp search box not usable. Fields on the page:\n  ' + (fields.join('\n  ') || '(none)'));
+}
+
 export function createWhatsApp(browser, { timeout = 60_000, settle = 2000 } = {}) {
   async function ready() {
     const page = await browser.pageFor(HOME);
@@ -27,9 +39,19 @@ export function createWhatsApp(browser, { timeout = 60_000, settle = 2000 } = {}
   async function search(page, name) {
     const box = page
       .getByRole('textbox', { name: /search/i })
-      .or(page.locator('#side [contenteditable="true"]'))
+      .or(page.getByRole('searchbox'))
+      .or(page.getByRole('combobox', { name: /search/i }))
+      .or(page.getByPlaceholder(/search/i))
+      .or(page.locator('#side input[type="text"], #side [contenteditable="true"], [data-tab="3"]'))
       .first();
-    await box.click();
+    try {
+      await box.click({ timeout: Math.min(timeout, 15_000) });
+    } catch {
+      await describeInputs(page);
+      throw new UserError(
+        'I could not use the WhatsApp search box. Close any popup in the WhatsApp window and try again. Details are in the black window.',
+      );
+    }
     await box.fill(name);
     await page.waitForTimeout(settle);
 

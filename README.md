@@ -13,7 +13,7 @@ Type or speak in English or Hinglish; it does the task in a browser on your PC.
 
 ## Use
 
-Double-click `start.bat`, then type or press the mic. Examples:
+Double-click `start.bat`, then type, or press 🎤, speak, and press ⏹ when done. Check the text and press Enter. Put often-used names in `VOICE_WORDS` in `.env` so they are spelled right. Examples:
 
 - `open WhatsApp` / `bro, take me to insta`
 - `text Rahul on WhatsApp that I'll be late`
@@ -31,7 +31,7 @@ Close the black window to stop.
 - Web page and chat text is never sent to the AI.
 - The page works only on this PC (`127.0.0.1`).
 
-Your typed commands go to Gemini (on the free tier, Google may use them to improve its products). Voice recognition in Chrome sends audio to Google.
+Your typed commands go to Gemini (on the free tier, Google may use them to improve its products). Voice recordings are sent to Gemini to be written down.
 
 Never share `.env` or `browser-profile/`.
 

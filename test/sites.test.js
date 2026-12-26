@@ -104,3 +104,14 @@ test('Instagram: page text is never obeyed', async () => {
   await createInstagram(stub, fast).follow('test_user');
   assert.equal(new URL(page.url()).pathname, '/test_user/');
 });
+
+test('WhatsApp: finds a search box that has only a placeholder', async () => {
+  fakes.whatsapp = whatsappPage.replace('aria-label="Search input textbox"', 'type="text" placeholder="Ask or Search"');
+  const found = await createWhatsApp(stub, fast).findContacts('rahul');
+  assert.equal(found.length, 2);
+});
+
+test('WhatsApp: a popup covering the search box gives a clear message', async () => {
+  fakes.whatsapp = whatsappPage + '<div style="position:fixed;inset:0">Popup</div>';
+  await assert.rejects(createWhatsApp(stub, fast).findContacts('rahul'), /popup/);
+});
