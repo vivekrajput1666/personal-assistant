@@ -9,7 +9,7 @@ export function loadConfig() {
   if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
   return {
     apiKey: (process.env.GEMINI_API_KEY || '').trim(),
-    model: (process.env.GEMINI_MODEL || 'gemini-4-hydrogen').trim(),
+    model: (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
     port: Number(process.env.PORT) || 3210,
     channel: (process.env.BROWSER_CHANNEL || 'chrome').trim(),
     profileDir: path.join(ROOT, 'browser-profile'),

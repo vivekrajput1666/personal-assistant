@@ -37,7 +37,7 @@ Never share `.env` or `browser-profile/`.
 
 ## Settings (`.env`)
 
-`GEMINI_MODEL` (default `gemini-4-hydrogen`), `PORT` (3210), `BROWSER_CHANNEL` (`chrome` or `msedge`).
+`GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `PORT` (3210), `BROWSER_CHANNEL` (`chrome` or `msedge`).
 
 ## Tests
 
