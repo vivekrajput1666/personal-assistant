@@ -21,6 +21,8 @@ Double-click `start.bat`, then type, or press 🎤, speak, and press ⏹ when do
 
 Close the black window to stop.
 
+`open WhatsApp` and `open Instagram` start your installed apps if you have them. Sending messages, searching and following happen in the assistant's own browser window, because it cannot safely control the apps, so log in there too the first time.
+
 ## Safety
 
 - Nothing is sent or followed until you say yes, after seeing the exact name and message.

@@ -37,8 +37,8 @@ export function createAgent({ llm, sites }) {
   const actions = {
     async open_site({ site }) {
       const url = resolveSite(site);
-      await sites.openSite(url);
-      return info(`Opened ${url}`);
+      const app = await sites.openSite(url);
+      return info(app ? `Opened your ${app} app.` : `Opened ${url}`);
     },
 
     async whatsapp_send_message({ contact, message }) {

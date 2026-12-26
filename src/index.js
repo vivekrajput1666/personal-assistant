@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { loadConfig } from './config.js';
 import { createAgent } from './agent.js';
+import { createAppOpener } from './apps.js';
 import { createBrowser, goto } from './browser.js';
 import { createLlm } from './llm.js';
 import { createServer } from './server.js';
@@ -10,8 +11,14 @@ import { createWhatsApp } from './sites/whatsapp.js';
 
 const config = loadConfig();
 const browser = createBrowser(config);
+const openApp = createAppOpener();
 const sites = {
-  openSite: async (url) => goto(await browser.pageFor(url), url),
+  // Your installed app if there is one, otherwise the browser. Returns the app's name.
+  openSite: async (url) => {
+    const app = await openApp(url);
+    if (!app) await goto(await browser.pageFor(url), url);
+    return app;
+  },
   whatsapp: createWhatsApp(browser),
   instagram: createInstagram(browser),
 };

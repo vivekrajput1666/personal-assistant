@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAgent } from '../src/agent.js';
+import { createAppOpener } from '../src/apps.js';
 import { createTranscriber } from '../src/transcribe.js';
 import { createLlm } from '../src/llm.js';
 import { resolveSite, validateCall } from '../src/tools.js';
@@ -191,4 +192,17 @@ test('voice: sends the recording to Gemini and returns the words', async () => {
   assert.ok(sent.generation_config.transcription_config.custom_vocabulary.includes('Rahul'));
   await assert.rejects(transcribe({ audio: '', mime: 'audio/webm' }));
   await assert.rejects(transcribe({ audio: 'AAAA', mime: 'text/html' }));
+});
+
+test('open: uses the installed app, only for WhatsApp and Instagram', async () => {
+  const started = [];
+  const openApp = createAppOpener({
+    platform: 'win32',
+    list: async () => [{ Name: 'WhatsApp', AppID: 'wa!App' }, { Name: 'Notepad', AppID: 'n!App' }],
+    start: (id) => started.push(id),
+  });
+  assert.equal(await openApp('https://web.whatsapp.com/'), 'WhatsApp');
+  assert.equal(await openApp('https://www.instagram.com/'), null); // not installed: browser
+  assert.equal(await openApp('https://notepad.com/'), null);
+  assert.deepEqual(started, ['wa!App']);
 });
