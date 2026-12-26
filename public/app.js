@@ -3,6 +3,7 @@ const token = document.querySelector('meta[name="token"]').content;
 const log = $('log');
 const status = $('status');
 let busy = false;
+let asking = false; // a Yes/No or "which one?" question is waiting
 
 // textContent only: names and usernames from websites are never treated as HTML.
 function add(text, kind) {
@@ -39,6 +40,7 @@ async function call(path, body) {
 }
 
 function show(reply) {
+  asking = reply.kind === 'confirm' || reply.kind === 'choose';
   const div = add(reply.text, reply.kind);
   const choices =
     reply.kind === 'confirm' ? [['Yes', 'yes'], ['No', 'no']]
@@ -95,7 +97,10 @@ async function transcribe(blob) {
     const reply = await res.json();
     if (reply.kind !== 'transcript') return add(reply.text || 'Voice failed. Please try again.', 'error');
     $('text').value = reply.text;
-    if ($('auto').checked) submit(reply.text);
+    // A spoken answer to a waiting question needs no extra Enter. Only a bare answer counts.
+    const answer = reply.text.toLowerCase().replace(/[.!?,।]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const bare = /^(yes|yeah|yep|haan|han|ha|haan ji|yes send it|yes send|no|nope|nahi|nahin|cancel|हाँ|हां|नहीं|[1-9])$/.test(answer);
+    if ($('auto').checked || (asking && bare)) submit(reply.text);
     else {
       $('text').focus();
       status.textContent = 'Check the text, fix any spelling, then press Enter.';

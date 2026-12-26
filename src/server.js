@@ -64,6 +64,9 @@ export function createServer({ agent, transcribe, port }) {
       }
     }
     const result = req.url === '/api/command' ? await agent.handle(String(body?.text ?? '')) : await agent.answer(body ?? {});
+    // Shown in the black window so problems can be looked up afterwards.
+    if (result.kind === 'error') console.log(`[${new Date().toLocaleTimeString()}] ${result.text}`);
+    else console.log(`[${new Date().toLocaleTimeString()}] reply: ${result.kind}${result.options ? ` (${result.options.length} options)` : ''}`);
     send(200, result);
   });
 
