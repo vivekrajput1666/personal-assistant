@@ -1,0 +1,18 @@
+{
+  "name": "personal-assistant",
+  "version": "1.0.0",
+  "description": "Local PC voice assistant (English / Hinglish)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js",
+    "test:ai": "node scripts/check-ai.js"
+  },
+  "dependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="token" content="__TOKEN__">
+  <title>My Assistant</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>My Assistant</h1>
+    <div id="log" aria-live="polite"></div>
+    <form id="form">
+      <input id="text" autocomplete="off" autofocus placeholder='Try: "open WhatsApp" or "insta kholo"'>
+      <button id="send">Send</button>
+      <button id="mic" type="button" title="Speak">🎤</button>
+      <select id="lang" title="Voice language">
+        <option value="en-IN">English / Hinglish</option>
+        <option value="hi-IN">हिन्दी</option>
+      </select>
+    </form>
+    <p id="status"></p>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #0f1218; color: #e7e9ee; }
+main { max-width: 680px; margin: 0 auto; padding: 16px; height: 100vh; display: flex; flex-direction: column; }
+h1 { font-size: 20px; margin: 0 0 12px; }
+#log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.msg { padding: 10px 14px; border-radius: 12px; background: #1b2130; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 90%; }
+.me { align-self: flex-end; background: #2b4a8b; }
+.error { background: #4a1f25; }
+.confirm, .choose { border: 1px solid #d9a441; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+form { display: flex; gap: 8px; margin-top: 12px; }
+input { flex: 1; min-width: 0; }
+input, button, select { font: inherit; color: inherit; background: #1b2130; border: 1px solid #353d52; border-radius: 8px; padding: 8px 12px; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+#mic.on { background: #a32d3a; }
+#status { min-height: 1.5em; margin: 6px 0 0; color: #9aa3b5; font-size: 14px; }

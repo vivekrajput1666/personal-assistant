@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+browser-profile/
+node_modules/
+*.log
